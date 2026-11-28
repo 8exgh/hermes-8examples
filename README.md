@@ -220,3 +220,31 @@ dispatches that workflow (secret `DEPLOY_TOKEN`, also used for the ghcr push). R
 0 5 * * *    cd ~/managed-hermes && npm run cli -- update --canary hermes1
 */2 * * * *  bash ~/managed-hermes/scripts/site-sync.sh >> ~/managed-hermes/site-sync.log 2>&1
 ```
+
+## Refresh phone API and voice instructions
+
+`templates/workspace/phone/API.md` documents the current phone-call-gateway
+contract: realtime orchestration, live voice browsing and audio previews,
+per-call selection, persistent client defaults, and inbound-persona precedence.
+Keep this guide, `NOTICE.md`, and `gateway.mjs` in sync between the OpenClaw and
+Hermes control planes. No voice or answering-persona preference is changed by
+installing instructions.
+
+After backing up the affected workspace files, refresh a canary and then all
+non-offboarded inventory (including unassigned slots) without restarting workers:
+
+```sh
+npm run cli -- phone-docs TENANT_ID
+npm run cli -- phone-docs all
+```
+
+This command updates the managed guide, its AGENTS.md reference, and the helper
+for phone-enabled workers. It does not make calls, send texts, buy numbers,
+change credentials/configuration, or change gateway preferences. New provisioned
+workers get the guide automatically; disabled workers remain disabled. Existing
+phone tasks, account records, and owner instructions outside the managed block
+are preserved. OpenClaw also preserves owner-edited managed guide/block content.
+
+A documentation/helper-only release can be committed with `[skip ci]` after
+validation and installed using this command. The ordinary main-branch deploy
+workflows rebuild/restart the fleet and are not needed for this refresh.
