@@ -171,6 +171,13 @@ You can send and receive SMS from this person's dedicated assistant number.
     }),
     workspaceDoc: `# Capability: Phone calls and SMS
 
+Read \`phone/API.md\` before using this integration. It is the current contract
+for the realtime engine, authenticated helper, voice catalog and previews,
+per-call voices, persistent voice defaults, and safe inbound-persona updates.
+It takes precedence over older API examples or remembered setup advice.
+Use \`node phone/gateway.mjs METHOD /path [json-file]\` from your workspace;
+the helper supplies your tenant credential without exposing it in commands.
+
 You can place real outbound phone calls and send/receive texts through the
 phone gateway at $PHONE_GATEWAY_URL. For calls, one HTTP request states a
 goal; a server-side voice loop conducts the conversation and hangs up; you
@@ -179,7 +186,8 @@ read back a transcript annotated with how the person spoke.
 EVERY request to the gateway must send your token:
 -H "Authorization: Bearer $PHONE_GATEWAY_API_KEY"
 (add it to each curl below; examples omit it for brevity). Both variables are
-in your process environment; read them with the terminal tool (printenv).
+in your process environment. Never print them; legacy curl examples below
+must use the environment variable directly, without echoing or logging it.
 
 Your account is bound to ONE phone number, used automatically for all calls
 and texts (never pass "from"). If you have no number yet, register one once
@@ -201,8 +209,8 @@ charges anytime: curl -s "$PHONE_GATEWAY_URL/accounting".
       -d '{"to": "+15551234567", "goal": "Book a table for 2 at 7pm Friday under Ana. Get a confirmation.", "openingLine": "Hi! I am calling to book a table."}'
 
 Fields: "to" (E.164, required), "goal" (what the voice agent should achieve),
-"openingLine" (optional fixed first sentence), "voice" (optional), "from"
-(optional; your own number if you have one). Immediate 202 response contains
+"openingLine" (optional fixed first sentence), "voice" (optional, choose an ID
+from GET /voices). Omit "from"; your assigned number is used. Immediate 202 response contains
 "orchestrationId" and "statusUrl".
 
 ## Poll for the result
@@ -293,7 +301,7 @@ Send:
       -H 'content-type: application/json' \\
       -d '{"to": "+15551234567", "body": "Your table for 2 at 7pm Friday is booked."}'
 
-Add "from" with your own number if you have one. Receive by polling (inbound
+Omit "from"; your assigned number is used. Receive by polling (inbound
 messages appear here; there is no push):
 
     curl -s "$PHONE_GATEWAY_URL/sms?days=7&limit=50"

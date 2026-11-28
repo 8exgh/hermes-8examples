@@ -17,6 +17,7 @@ import { IMAGE_DIR, TEMPLATES_DIR, tenantDataDir, tenantDir } from '../store.js'
 import type { CapabilityId, Fleet, Tenant } from '../types.js';
 import { asDockerMem, resourcesFor } from './resources.js';
 import { toYaml, type YamlValue } from './yaml.js';
+import { installPhoneGatewayHelper } from './phone.js';
 
 /**
  * The container remaps its `hermes` user to HERMES_UID/HERMES_GID at boot and
@@ -565,6 +566,7 @@ export function renderTenant(tenant: Tenant, fleet: Fleet): string[] {
 
   writeFileSync(path.join(workspace, 'AGENTS.md'), template('workspace/AGENTS.md', vars));
   writeFileSync(path.join(workspace, 'HEARTBEAT.md'), template('workspace/HEARTBEAT.md', vars));
+  installPhoneGatewayHelper(tenant);
 
   const soul = path.join(dataDir, 'SOUL.md');
   if (!existsSync(soul)) writeFileSync(soul, template('workspace/SOUL.md', vars));

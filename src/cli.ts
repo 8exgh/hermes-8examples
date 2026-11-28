@@ -1,4 +1,5 @@
 import { CAPABILITIES, isCapabilityId } from './capabilities/registry.js';
+import { installPhoneGatewayHelper } from './provisioner/phone.js';
 import { applyTenant, offboardTenant, runNudge, runNudgesAll, setCapability, setModelAccess, signup, summarize, syncModelAccess, updateFleet } from './ops.js';
 import { managedVersion } from './provisioner/render.js';
 import { getTenant, loadFleet, loadTenants, tenantDir } from './store.js';
@@ -52,6 +53,7 @@ Usage: npm run cli -- <command> [args]
   enable <tenant> <capability>  Switch a capability on (re-renders + restarts)
   disable <tenant> <capability> Switch a capability off
   apply <tenant>                Re-render on current templates/config + restart
+  phone-docs <tenant|all>        Refresh phone/voice instructions without restarting or changing phone settings
   nudge [tenant]                Run the nudge engine (all tenants if omitted)
   update [--canary <tenant>] [--no-build]
                                 Fleet update: pull the newest CI-built image
@@ -79,6 +81,17 @@ async function main(): Promise<void> {
   const start = flags.has('no-start') ? false : undefined;
 
   switch (command) {
+    case 'phone-docs': {
+      const target = positional[0];
+      if (!target || positional.length !== 1) throw new Error('Usage: phone-docs <tenant|all>');
+      const tenants = target === 'all' ? loadTenants() : [getTenant(target)];
+      for (const tenant of tenants) {
+        if (tenant.offboardedAt) continue;
+        installPhoneGatewayHelper(tenant);
+        console.log(`${tenant.id}: phone instructions refreshed; capability ${tenant.capabilities.phone?.enabled ? 'enabled' : 'disabled'}`);
+      }
+      break;
+    }
     case 'signup': {
       const name = str(flags, 'name');
       if (!name) throw new Error('signup requires --name');
